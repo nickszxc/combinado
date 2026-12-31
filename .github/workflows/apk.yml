@@ -1,8 +1,8 @@
 name: APK
 on:
   workflow_dispatch:
-  push: { tags: ["v*"] }
-permissions: { contents: read }
+  push: { branches: [main], paths: ["app/**", ".github/workflows/apk.yml"] }
+permissions: { contents: write } # para publicar o APK em Releases
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -39,3 +39,10 @@ jobs:
           ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a $A
       - uses: actions/upload-artifact@v4
         with: { name: combinado-apk, path: app/android/app/build/outputs/apk/release/*.apk, if-no-files-found: error }
+      - name: Publicar em Releases (link direto para baixar no celular)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          V="v$(node -p "require('./app.json').expo.version")"
+          cp android/app/build/outputs/apk/release/app-release.apk combinado.apk
+          gh release view "$V" >/dev/null 2>&1 || gh release create "$V" --target "$GITHUB_SHA" --title "Combinado $V" --notes "Baixe o combinado.apk no celular Android e toque para instalar."
+          gh release upload "$V" combinado.apk --clobber

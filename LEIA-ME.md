@@ -28,7 +28,7 @@ Pelo computador, sem GitHub: `cd servidor && npm ci && npx wrangler login && npm
 
 ## Gerar o APK
 
-No GitHub: **Actions > APK > Run workflow**. O arquivo aparece no fim da página, em *Artifacts*.
+A cada mudança em `app/`, o GitHub compila sozinho e publica em **Releases** (`combinado.apk`). Para compilar na hora: **Actions > APK > Run workflow**.
 
 Para assinar com a sua chave (faça uma vez e **guarde o arquivo e a senha**: sem eles não dá para atualizar o app de quem já instalou):
 
