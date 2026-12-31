@@ -1,0 +1,41 @@
+name: APK
+on:
+  workflow_dispatch:
+  push: { tags: ["v*"] }
+permissions: { contents: read }
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults: { run: { working-directory: app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: npm ci
+      - run: npm run conferir
+      - name: Firebase (opcional, para avisos com o app fechado)
+        env: { GS: "${{ secrets.GOOGLE_SERVICES_JSON }}" }
+        run: if [ -n "$GS" ]; then printf '%s' "$GS" > google-services.json; fi
+      - name: Gerar o projeto Android
+        env: { SERVIDOR: "${{ vars.SERVIDOR }}" }
+        run: npx expo prebuild -p android --no-install
+      - name: Compilar e assinar
+        env:
+          SERVIDOR: ${{ vars.SERVIDOR }}
+          CHAVE: ${{ secrets.CHAVE_B64 }}
+          SENHA: ${{ secrets.CHAVE_SENHA }}
+        run: |
+          cd android
+          A=""
+          if [ -n "$CHAVE" ]; then
+            printf '%s' "$CHAVE" | base64 -d > "$RUNNER_TEMP/combinado.jks"
+            A="-Pandroid.injected.signing.store.file=$RUNNER_TEMP/combinado.jks -Pandroid.injected.signing.store.password=$SENHA -Pandroid.injected.signing.key.alias=combinado -Pandroid.injected.signing.key.password=$SENHA"
+          else
+            echo "::warning::Sem CHAVE_B64: o APK sai com a chave de testes. Instala normal, mas não serve para distribuir."
+          fi
+          ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a $A
+      - uses: actions/upload-artifact@v4
+        with: { name: combinado-apk, path: app/android/app/build/outputs/apk/release/*.apk, if-no-files-found: error }

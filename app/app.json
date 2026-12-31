@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "Combinado", "slug": "combinado", "version": "1.0.0", "scheme": "combinado", "orientation": "default",
+    "icon": "./assets/icon.png", "userInterfaceStyle": "automatic", "platforms": ["android", "web"],
+    "android": {
+      "package": "com.nickszxc.combinado", "versionCode": 1, "softwareKeyboardLayoutMode": "resize",
+      "adaptiveIcon": { "backgroundColor": "#EFF4F1", "foregroundImage": "./assets/android-icon-foreground.png", "monochromeImage": "./assets/android-icon-monochrome.png" },
+      "permissions": ["android.permission.POST_NOTIFICATIONS", "android.permission.RECORD_AUDIO", "android.permission.VIBRATE"],
+      "blockedPermissions": ["android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO", "android.permission.SYSTEM_ALERT_WINDOW"],
+      "intentFilters": [{ "action": "VIEW", "autoVerify": true, "data": [{ "scheme": "https", "host": "combinado.nickszxc.workers.dev", "pathPrefix": "/convite" }, { "scheme": "https", "host": "combinado.nickszxc.workers.dev", "pathPrefix": "/nova-senha" }], "category": ["BROWSABLE", "DEFAULT"] }]
+    },
+    "web": { "bundler": "metro", "output": "single", "favicon": "./assets/favicon.png", "lang": "pt-BR" },
+    "plugins": [
+      "expo-font", "expo-secure-store", "expo-sqlite", "expo-web-browser", "expo-sharing",
+      ["expo-splash-screen", { "image": "./assets/splash-icon-dark.png", "imageWidth": 170, "backgroundColor": "#12211A" }],
+      ["expo-notifications", { "icon": "./assets/notification-icon.png", "color": "#0C7550" }],
+      ["expo-image-picker", { "photosPermission": "O Combinado usa suas fotos para anexar em tarefas e conversas.", "cameraPermission": "O Combinado usa a câmera para fotos de comprovação e conversas." }],
+      ["expo-audio", { "microphonePermission": "O Combinado usa o microfone para gravar áudios nas conversas." }]
+    ],
+    "extra": { "servidor": "https://combinado.nickszxc.workers.dev" }
+  }
+}

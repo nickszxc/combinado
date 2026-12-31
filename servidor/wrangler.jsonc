@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "combinado",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  // O app web (PWA) compilado sai em ../app/dist e é servido pelo mesmo endereço da API.
+  "assets": {
+    "directory": "../app/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/ws", "/auth/*", "/.well-known/*"]
+  },
+  // Sem database_id: o wrangler cria o banco no primeiro deploy, e o servidor cria as tabelas sozinho (src/esquema.sql).
+  "d1_databases": [{ "binding": "DB", "database_name": "combinado-db" }],
+  "durable_objects": {
+    "bindings": [
+      { "name": "ESPACO", "class_name": "Espaco" },
+      { "name": "USUARIO", "class_name": "Usuario" },
+      { "name": "COFRE", "class_name": "Cofre" },
+      { "name": "ARQUIVO", "class_name": "Arquivo" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Espaco", "Usuario", "Cofre", "Arquivo"] }],
+  "vars": { "APP_SCHEME": "combinado" }
+}

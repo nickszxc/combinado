@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.wrangler/
+.expo/
+app/android/
+*.jks
+*.keystore
+*.b64
+google-services.json
+.dev.vars
+.env*

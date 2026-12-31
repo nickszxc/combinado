@@ -1,0 +1,21 @@
+{
+  "name": "combinado-servidor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "montar": "cd ../app && npm ci && npm run web:montar",
+    "conferir": "tsc --noEmit",
+    "test": "node --test test/servidor.test.mjs",
+    "publicar": "npm run montar && wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261229.1",
+    "@types/node": "^26.6.12",
+    "http_ece": "^1.2.3",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.177.0",
+    "ws": "^8.23.4"
+  }
+}

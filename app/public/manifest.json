@@ -1,0 +1,3 @@
+{"name":"Combinado","short_name":"Combinado","description":"Tarefas divididas de um jeito que todo mundo vê.","lang":"pt-BR","start_url":"/","scope":"/","display":"standalone","background_color":"#12211A","theme_color":"#12211A","categories":["productivity","lifestyle"],
+"icons":[{"src":"/icone-192.png","sizes":"192x192","type":"image/png"},{"src":"/icone-512.png","sizes":"512x512","type":"image/png"},{"src":"/icone-mascara.png","sizes":"512x512","type":"image/png","purpose":"maskable"}],
+"shortcuts":[{"name":"Tarefas","url":"/tarefas"},{"name":"Conversas","url":"/conversas"},{"name":"Calendário","url":"/calendario"}]}
