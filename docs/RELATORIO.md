@@ -4,12 +4,12 @@ Testado em 31/12/2026, no ambiente de desenvolvimento, com servidor e banco reai
 
 ## Testes
 - **Servidor: 19 de 19.** Contas, bloqueio de força bruta, recuperação, Google (com servidor falso), cargos, tempo real, conflito, reenvio, foto e aprovação, arquivos, rodízio, tarefas livres, pontos, alarmes, pastas restritas, conversas, push, presença e exclusão de conta.
-- **App: 33 de 33 passos** com pessoas diferentes ao mesmo tempo, em tela de celular, mais tablet. Nenhum erro no console.
+- **App: 34 de 34 passos** com pessoas diferentes ao mesmo tempo, em tela de celular, mais tablet. Nenhum erro no console.
 - **Android:** o código do app compila para o motor do Android (Hermes) e o projeto nativo é gerado sem erro.
 
 ## Não testado
 - **O APK não foi compilado.** Ele ainda não rodou num celular Android; o que rodou foi a versão web do mesmo código. Câmera, galeria, microfone, lembretes locais e gestos nativos precisam de uma conferida no aparelho.
-- **O servidor não foi publicado.** Rodou localmente.
+- **Servidor publicado em 31/12/2026**, mas o fluxo completo foi testado só localmente; no ar foram conferidas a abertura e a criação do banco.
 - **Entrega do push num celular de verdade.** A cifragem foi conferida decifrando a mensagem, e a exibição foi testada no navegador; a passagem pelos servidores do Google, não.
 - **Google, Resend e Firebase reais.** Testados só contra servidores falsos, por falta de credenciais.
 

@@ -4,8 +4,8 @@ import { endpointValido, enviarFcm, enviarWeb } from "./push";
 
 export const PREFS_PADRAO = {
   tema: "escuro", cor: "mata", escala: 1, tato: true, animacoes: true,
-  home: ["busca", "resumo", "atrasadas", "hoje", "livres", "proximas", "progresso", "grupos", "pastas", "atividade"],
-  homeOculto: [] as string[],
+  home: ["resumo", "atrasadas", "hoje", "livres", "proximas", "grupos", "pastas", "progresso", "atividade", "busca"],
+  homeOculto: ["progresso", "atividade", "busca"] as string[],
   favoritos: [] as string[], // "espaco/pasta"
   silenciados: {} as Record<string, number>, // espaco -> até quando (ms)
   grupos: {} as Record<string, "tudo" | "mencoes" | "nada">,

@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Animated, Platform, StyleSheet, View } from "react-native";
-import { abrirMenu, Avatar, Avatares, avisar, Bloco, Botao, Campo, confirmar, erro, Folha, Icone, pedirTexto, Pilula, T, tatil, Toque, Barra } from "./base";
+import { Animated, Platform, ScrollView, StyleSheet, View } from "react-native";
+import { abrirMenu, Avatar, Avatares, avisar, Bloco, Botao, Campo, confirmar, erro, Folha, Icone, Linha, pedirTexto, Pilula, T, tatil, Toque, Barra } from "./base";
 import { alfa, corPrio, F, useTema } from "./tema";
 import { EscolheData, EscolheLugar, EscolhePessoas, EscolheRepeticao } from "./seletores";
 import { loja, novoId, useLoja } from "../nucleo/loja";
 import { atrasada, criarTarefa, duplicar, copiarDados, itens, livre, mudar, mudarStatus, pegar, podePontuar, progresso, recorrenciaTexto, valePontos, valor } from "../nucleo/tarefas";
-import { prazoTexto } from "../nucleo/datas";
+import { difDias, prazoTexto } from "../nucleo/datas";
 import { enviarArquivo, foto } from "../nucleo/midia";
 import { PRIOS, STATUS, type Ent, type Status, type Tarefa } from "../nucleo/tipos";
 import type { Recorrencia } from "../nucleo/recorrencia";
@@ -29,14 +29,13 @@ export async function alternar(s: string, e: Ent<Tarefa>) {
 }
 export async function trocarStatus(s: string, e: Ent<Tarefa>, st: Status) { if (e.d.status === st) return; if (mudarStatus(s, e, st) === "foto") { if (await confirmar("Essa tarefa pede uma foto", "Envie a foto para concluir.", "Enviar foto", false)) comprovar(s, e); } }
 
-/** O botão de concluir É a pessoa responsável: a foto de quem faz vira um visto quando fica pronto. */
-export function BotaoFeito({ s, e, tam = 38 }: { s: string; e: Ent<Tarefa>; tam?: number }) {
-  const t = useTema(), d = e.d, feita = d.status === "concluida", espera = d.status === "aguardando", dono = d.resp[0] ? loja.membro(s, d.resp[0]) : null;
-  const a = useRef(new Animated.Value(feita ? 1 : 0)).current, cor = corPrio(t, d.prio);
+/** Bolinha de concluir. O anel leva a cor da prioridade e o visto já aparece de leve, para ficar claro que é de tocar. */
+export function BotaoFeito({ s, e, tam = 30 }: { s: string; e: Ent<Tarefa>; tam?: number }) {
+  const t = useTema(), d = e.d, feita = d.status === "concluida", espera = d.status === "aguardando", a = useRef(new Animated.Value(feita ? 1 : 0)).current, cor = d.prio >= 2 ? corPrio(t, d.prio) : t.c.suave;
   useEffect(() => { if (t.anima) Animated.spring(a, { toValue: feita ? 1 : 0, useNativeDriver: Platform.OS !== "web", speed: 18, bounciness: 12 }).start(); else a.setValue(feita ? 1 : 0); }, [feita]);
-  return <Toque escala={0.85} hitSlop={8} onPress={() => void alternar(s, e)} accessibilityRole="checkbox" accessibilityState={{ checked: feita }} accessibilityLabel={feita ? `Reabrir ${d.titulo}` : `Concluir ${d.titulo}`} style={{ width: tam, height: tam }}>
-    <View style={{ position: "absolute", inset: 0, borderRadius: tam, borderWidth: 2.5, borderColor: feita ? "transparent" : cor, borderStyle: espera ? "dashed" : "solid", alignItems: "center", justifyContent: "center" }}>{dono ? <Avatar p={dono} s={tam - 9} /> : <View />}</View>
-    <Animated.View style={{ position: "absolute", inset: 0, borderRadius: tam, backgroundColor: t.c.cor, alignItems: "center", justifyContent: "center", opacity: a, transform: [{ scale: a.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) }] }}><Icone n="check-bold" s={tam * 0.55} cor={t.c.naCor} /></Animated.View>
+  return <Toque escala={0.85} hitSlop={10} onPress={() => void alternar(s, e)} accessibilityRole="checkbox" accessibilityState={{ checked: feita }} accessibilityLabel={feita ? `Reabrir ${d.titulo}` : `Concluir ${d.titulo}`} style={{ width: tam, height: tam }}>
+    <View style={{ position: "absolute", inset: 0, borderRadius: tam, borderWidth: 2.2, borderColor: feita ? "transparent" : cor, borderStyle: espera ? "dashed" : "solid", alignItems: "center", justifyContent: "center" }}><View style={{ opacity: 0.35 }}><Icone n={espera ? "timer-sand" : "check"} s={tam * 0.55} cor={cor} /></View></View>
+    <Animated.View style={{ position: "absolute", inset: 0, borderRadius: tam, backgroundColor: t.c.cor, alignItems: "center", justifyContent: "center", opacity: a, transform: [{ scale: a.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) }] }}><Icone n="check-bold" s={tam * 0.6} cor={t.c.naCor} /></Animated.View>
   </Toque>;
 }
 export function pegarJa(s: string, e: Ent<Tarefa>) { tatil("ok"); pegar(s, e.id); avisar("Combinado, essa é sua."); }
@@ -52,7 +51,7 @@ function Detalhes({ s, d, lugar }: { s: string; d: Tarefa; lugar?: boolean }) {
   return <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: 11, rowGap: 2 }}>
     {!!d.prazo && p(at ? "alert-circle" : "calendar-blank-outline", (at ? "Atrasada: " : "") + (at ? prazoTexto(d.prazo, d.diaTodo).toLowerCase() : prazoTexto(d.prazo, d.diaTodo)), at ? t.c.perigo : undefined)}
     {d.status === "andamento" && p("progress-clock", "Em andamento", t.de("anil"))}{d.status === "aguardando" && p("account-clock-outline", "Esperando aprovação", t.c.alerta)}{d.status === "cancelada" && p("cancel", "Cancelada")}
-    {c.length > 0 && p("format-list-checks", `${c.filter((x) => x.f).length}/${c.length}`)}{!!d.recur && p(d.roda.length > 1 ? "account-convert-outline" : "repeat", d.roda.length > 1 ? "Rodízio" : "Repete")}{valePontos(s) && d.status !== "cancelada" && p("star-four-points-outline", `${valor(d)} pts`)}{d.exigeFoto && !d.foto && p("camera-outline", "Pede foto")}
+    {c.length > 0 && p("format-list-checks", `${c.filter((x) => x.f).length}/${c.length}`)}{!!d.recur && p(d.roda.length > 1 ? "account-convert-outline" : "repeat", d.roda.length > 1 ? "Rodízio" : "Repete")}{valePontos(s) && (!!d.pts || livre(d, s)) && d.status !== "cancelada" && p("star-four-points-outline", `${valor(d)} pts`)}
     {esp && esp.meta.tipo !== "pessoal" && p(esp.meta.icone, esp.nome, t.de(esp.meta.cor))}
   </View>;
 }
@@ -64,7 +63,7 @@ export function ConteudoLinha({ s, e, lugar, ultimo }: { s: string; e: Ent<Taref
     <BotaoFeito s={s} e={e} />
     <View style={{ flex: 1, minWidth: 0, gap: 3 }}><T v="medio" numberOfLines={2} cor={fim ? t.c.suave : undefined} style={fim ? { textDecorationLine: "line-through" } : undefined}>{d.titulo}</T><Detalhes s={s} d={d} lugar={lugar} /><Etiquetas s={s} ids={d.etiquetas} /></View>
     {livre(d, s) && <BotaoPegar s={s} e={e} />}
-    {d.resp.length > 1 && <Avatares l={d.resp.slice(1).map((u) => loja.membro(s, u))} s={22} max={2} />}
+    {d.resp.length > 0 && loja.espaco(s)?.meta.tipo === "grupo" && <Avatares l={d.resp.map((u) => loja.membro(s, u))} s={30} max={2} />}
   </View>;
 }
 export function LinhaTarefa(p: { s: string; e: Ent<Tarefa>; lugar?: boolean; ultimo?: boolean }) { return <Toque escala={0.99} onPress={() => ir("Tarefa", { s: p.s, id: p.e.id })} onLongPress={() => menuTarefa(p.s, p.e)} accessibilityLabel={p.e.d.titulo}><ConteudoLinha {...p} /></Toque>; }
@@ -72,8 +71,8 @@ export function ListaTarefas({ l, lugar }: { l: { s: string; e: Ent<Tarefa> }[];
 export function Cartao({ s, e, lugar }: { s: string; e: Ent<Tarefa>; lugar?: boolean }) {
   const t = useTema(), d = e.d, c = itens(d), p = progresso(d);
   return <View style={{ backgroundColor: t.c.sup, borderRadius: 18, padding: 13, gap: 9, borderTopWidth: d.cor ? 4 : 0, borderColor: d.cor ? t.de(d.cor) : undefined }}>
-    <View style={{ flexDirection: "row", gap: 10, alignItems: "flex-start" }}><BotaoFeito s={s} e={e} tam={32} /><T v="medio" numberOfLines={3} style={{ flex: 1, minWidth: 0, paddingTop: 4, ...(d.status === "concluida" ? { textDecorationLine: "line-through", opacity: 0.6 } : {}) }}>{d.titulo}</T></View>
-    <Detalhes s={s} d={d} lugar={lugar} /><Etiquetas s={s} ids={d.etiquetas} />{(c.length > 0 || (p > 0 && p < 100)) && <Barra v={p} h={5} cor={d.cor ? t.de(d.cor) : undefined} />}
+    <View style={{ flexDirection: "row", gap: 10, alignItems: "flex-start" }}><BotaoFeito s={s} e={e} tam={28} /><T v="medio" numberOfLines={3} style={{ flex: 1, minWidth: 0, paddingTop: 3, ...(d.status === "concluida" ? { textDecorationLine: "line-through", opacity: 0.6 } : {}) }}>{d.titulo}</T></View>
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><View style={{ flex: 1, minWidth: 0 }}><Detalhes s={s} d={d} lugar={lugar} /></View>{d.resp.length > 0 && loja.espaco(s)?.meta.tipo === "grupo" && <Avatares l={d.resp.map((u) => loja.membro(s, u))} s={24} max={2} />}</View><Etiquetas s={s} ids={d.etiquetas} />{(c.length > 0 || (p > 0 && p < 100)) && <Barra v={p} h={5} cor={d.cor ? t.de(d.cor) : undefined} />}
   </View>;
 }
 
@@ -104,12 +103,17 @@ function compartilhar(s: string, e: Ent<Tarefa>) {
 }
 
 /* ---------- criação rápida ---------- */
+const Faixa = ({ children, vao = 8 }: { children: React.ReactNode; vao?: number }) => <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ marginHorizontal: -18, flexGrow: 0 }} contentContainerStyle={{ gap: vao, paddingHorizontal: 18 }}>{children}</ScrollView>;
+function Rosto({ nome, rotulo, on, onPress, children }: { nome: string; rotulo: string; on: boolean; onPress: () => void; children: React.ReactNode }) {
+  const t = useTema();
+  return <Toque onPress={onPress} accessibilityLabel={rotulo} accessibilityState={{ selected: on }} style={{ alignItems: "center", gap: 5, width: 72 }}><View style={{ borderWidth: 3, borderColor: on ? t.c.cor : "transparent", borderRadius: 40, padding: 2 }}>{children}{on && <View style={{ position: "absolute", right: -3, bottom: -3, width: 23, height: 23, borderRadius: 12, backgroundColor: t.c.cor, borderWidth: 2, borderColor: t.c.fundo, alignItems: "center", justifyContent: "center" }}><Icone n="check-bold" s={12} cor={t.c.naCor} /></View>}</View><T v="mini" cor={on ? t.c.cor : t.c.suave} numberOfLines={1}>{nome}</T></Toque>;
+}
 export function AnfitriaoTarefa() {
   const t = useTema(), [ab, setAb] = useState(false), [lug, setLug] = useState<{ titulo: string; f: (s: string, p: string | null) => void } | null>(null), [lugAb, setLugAb] = useState(false);
-  const [s, setS] = useState(""), [d, setD] = useState<Partial<Tarefa>>({}), [q, setQ] = useState<"" | "data" | "gente" | "lugar" | "rep" | "roda">("");
-  const es = useLoja((l) => l.espaco(s), [s]);
+  const [s, setS] = useState(""), [d, setD] = useState<Partial<Tarefa>>({}), [mais, setMais] = useState(false), [q, setQ] = useState<"" | "data" | "gente" | "lugar" | "rep" | "roda">("");
+  const es = useLoja((l) => l.espaco(s), [s]), todos = useLoja((l) => l.espacos().filter((x) => x.meta.tipo !== "privada")), ms = useLoja((l) => l.membros(s), [s]);
   pedirLugar = (x) => { setLug(x); setLugAb(true); };
-  novaTarefa = (x = {}) => { const { s: e, ...r } = x; tatil(); setS(e ?? loja.pessoal() ?? loja.espacos()[0]?.id ?? ""); setD({ titulo: "", desc: "", prio: 1, resp: [], roda: [], ...r }); setAb(true); };
+  novaTarefa = (x = {}) => { const { s: e, ...r } = x; tatil(); setS(e ?? loja.pessoal() ?? loja.espacos()[0]?.id ?? ""); setD({ titulo: "", desc: "", prio: 1, resp: [], roda: [], ...r }); setMais(false); setAb(true); };
   const m = (x: Partial<Tarefa>) => setD((y) => ({ ...y, ...x }));
   const criar = (mais: boolean) => {
     const tit = d.titulo?.trim(); if (!tit) return;
@@ -117,21 +121,27 @@ export function AnfitriaoTarefa() {
     if (mais) return m({ titulo: "", desc: "" });
     setAb(false); avisar("Tarefa criada."); return id;
   };
+  const grupo = es?.meta.tipo === "grupo", outro = !!d.prazo && !(d.diaTodo && [0, 1].includes(difDias(d.prazo)));
+  const prazo = (n: number | null) => { if (n === null) return m({ prazo: null, recur: null, roda: [] }); const x = new Date(); x.setDate(x.getDate() + n); x.setHours(23, 59, 0, 0); m({ prazo: x.getTime(), diaTodo: true }); };
   const nomes = (d.resp ?? []).map((u) => loja.membro(s, u).nome.split(" ")[0]).join(", "), pasta = d.pasta ? loja.pega(s, d.pasta)?.d.nome : null;
   return <>
-    <Folha aberta={ab} fechar={() => setAb(false)} titulo="Nova tarefa" rodape={<View style={{ flexDirection: "row", gap: 10 }}><Botao tipo="fraco" texto="Criar e continuar" disabled={!d.titulo?.trim()} onPress={() => criar(true)} style={{ flex: 1, paddingHorizontal: 8 }} /><Botao texto="Criar tarefa" disabled={!d.titulo?.trim()} onPress={() => criar(false)} style={{ flex: 1, paddingHorizontal: 8 }} /></View>}>
+    <Folha aberta={ab} fechar={() => setAb(false)} titulo="Nova tarefa" rodape={<Botao texto="Criar tarefa" disabled={!d.titulo?.trim()} onPress={() => criar(false)} />}>
       <Campo placeholder="O que precisa ser feito?" value={d.titulo} onChangeText={(x) => m({ titulo: x })} autoFocus maxLength={200} style={{ fontFamily: F.m, fontSize: 18 * t.esc }} onSubmitEditing={() => criar(false)} returnKeyType="done" />
-      <Campo placeholder="Detalhes (opcional)" value={d.desc} onChangeText={(x) => m({ desc: x })} multiline style={{ minHeight: 60 }} />
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-        <Pilula icone={es?.meta.icone ?? "folder-outline"} texto={(es?.nome ?? "Pessoal") + (pasta ? ` / ${pasta}` : "")} cor={t.de(es?.meta.cor)} onPress={() => setQ("lugar")} />
-        <Pilula icone="calendar-blank-outline" texto={d.prazo ? prazoTexto(d.prazo, d.diaTodo) : "Prazo"} cor={d.prazo ? t.c.cor : undefined} onPress={() => setQ("data")} />
-        {es?.meta.tipo === "grupo" && <Pilula icone="account-outline" texto={(d.roda?.length ?? 0) > 1 ? `Vez de ${nomes}` : nomes || "Quem faz?"} cor={nomes ? t.c.cor : undefined} onPress={() => setQ("gente")} />}
-        <Pilula icone="repeat" texto={d.recur ? recorrenciaTexto(d.recur) : "Repetir"} cor={d.recur ? t.c.cor : undefined} onPress={() => { if (!d.prazo) return avisar("Escolha o prazo primeiro: a repetição conta a partir dele.", "info"); setQ("rep"); }} />
-        {valePontos(s) && podePontuar(s) && <Pilula icone="star-four-points-outline" texto={`${valor({ prio: d.prio ?? 1, pts: d.pts })} pontos`} nome="Pontos da tarefa" cor={d.pts ? t.de("manga") : undefined} onPress={() => menuPontos({ prio: d.prio ?? 1, pts: d.pts }, (n) => m({ pts: n }))} />}
-        {!!d.recur && es?.meta.tipo === "grupo" && <Pilula icone="account-convert-outline" texto={(d.roda?.length ?? 0) > 1 ? `Rodízio de ${d.roda!.length}` : "Revezar"} cor={(d.roda?.length ?? 0) > 1 ? t.c.cor : undefined} onPress={() => setQ("roda")} />}
-      </View>
-      {es?.meta.tipo === "grupo" && !d.resp?.length && <T v="menor" cor={t.c.suave}>Sem ninguém escolhido, ela fica livre para quem quiser pegar.</T>}
+      {todos.length > 1 && <Faixa>{todos.map((x) => <Pilula key={x.id} icone={x.meta.tipo === "pessoal" ? "lock-outline" : x.meta.icone} texto={x.meta.tipo === "pessoal" ? "Só para mim" : x.nome} ativo={x.id === s} onPress={() => { if (x.id !== s) { setS(x.id); m({ resp: [], roda: [], etiquetas: [], pts: null, pasta: null }); } }} />)}</Faixa>}
+      {grupo && <View style={{ gap: 8 }}><T v="h3">Quem faz?</T>{(d.roda?.length ?? 0) > 1 ? <Pilula icone="account-convert-outline" texto={`Rodízio de ${d.roda!.length}, começa com ${nomes}`} cor={t.c.cor} onPress={() => setQ("roda")} /> : <Faixa vao={14}>
+        <Rosto nome="Quem quiser" rotulo="Quem quiser" on={!d.resp?.length} onPress={() => m({ resp: [] })}><View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: t.c.sup2, alignItems: "center", justifyContent: "center" }}><Icone n="hand-back-right-outline" s={25} cor={t.c.suave} /></View></Rosto>
+        {ms.map((x) => { const on = !!d.resp?.includes(x.uid), eu = x.uid === loja.eu?.id; return <Rosto key={x.uid} nome={eu ? "Eu" : x.nome.split(" ")[0]} rotulo={eu ? `${x.nome} (você)` : x.nome} on={on} onPress={() => m({ resp: on ? d.resp!.filter((u) => u !== x.uid) : [...(d.resp ?? []), x.uid] })}><Avatar p={x} s={52} /></Rosto>; })}</Faixa>}</View>}
+      <View style={{ gap: 8 }}><T v="h3">Para quando?</T><View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+        <Pilula texto="Sem prazo" ativo={!d.prazo} onPress={() => prazo(null)} /><Pilula texto="Hoje" ativo={!!d.prazo && !!d.diaTodo && difDias(d.prazo) === 0} onPress={() => prazo(0)} /><Pilula texto="Amanhã" ativo={!!d.prazo && !!d.diaTodo && difDias(d.prazo) === 1} onPress={() => prazo(1)} />
+        <Pilula icone="calendar-blank-outline" nome="Outro dia" texto={outro ? prazoTexto(d.prazo!, d.diaTodo) : "Outro dia"} ativo={outro} onPress={() => setQ("data")} /></View></View>
+      <Toque escala={0.98} onPress={() => setMais(!mais)} accessibilityLabel={mais ? "Menos opções" : "Mais opções"} style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 6 }}><T v="menorM" cor={t.c.cor}>{mais ? "Menos opções" : "Mais opções"}</T><Icone n={mais ? "chevron-up" : "chevron-down"} s={19} cor={t.c.cor} />{!mais && <T v="menor" cor={t.c.suave}>repetir, prioridade, pasta</T>}</Toque>
+      {mais && <><Bloco>
+        <Linha icone="repeat" titulo={d.recur ? recorrenciaTexto(d.recur) : "Repetir"} onPress={() => { if (!d.prazo) return avisar("Escolha para quando primeiro: a repetição conta a partir desse dia.", "info"); setQ("rep"); }} />
+        {!!d.recur && grupo && <Linha icone="account-convert-outline" titulo={(d.roda?.length ?? 0) > 1 ? `Rodízio de ${d.roda!.length} pessoas` : "Revezar entre pessoas"} sub="A vez passa sozinha para a próxima" onPress={() => setQ("roda")} />}
+        <Linha icone="folder-outline" titulo={pasta ?? "Guardar numa pasta"} onPress={() => setQ("lugar")} ultimo={!(valePontos(s) && podePontuar(s))} />
+        {valePontos(s) && podePontuar(s) && <Linha ultimo icone="star-four-points-outline" titulo="Pontos da tarefa" direita={<T v="medio" cor={d.pts ? t.de("manga") : t.c.suave}>{valor({ prio: d.prio ?? 1, pts: d.pts })}</T>} onPress={() => menuPontos({ prio: d.prio ?? 1, pts: d.pts }, (n) => m({ pts: n }))} />}</Bloco>
       <View style={{ gap: 7 }}><T v="menorM" cor={t.c.suave}>Prioridade</T><View style={{ flexDirection: "row", gap: 7, flexWrap: "wrap" }}>{PRIOS.map((p) => <Pilula key={p.id} texto={p.nome} icone="flag-outline" ativo={d.prio === p.id} cor={corPrio(t, p.id)} onPress={() => m({ prio: p.id })} />)}</View></View>
+      <Campo placeholder="Detalhes" value={d.desc} onChangeText={(x) => m({ desc: x })} multiline style={{ minHeight: 60 }} /><Botao tipo="texto" texto="Criar e fazer outra" disabled={!d.titulo?.trim()} onPress={() => criar(true)} /></>}
     </Folha>
     <EscolheData aberta={q === "data"} fechar={() => setQ("")} valor={d.prazo ?? null} diaTodo={!!d.diaTodo} aplicar={(v, dt) => m({ prazo: v, diaTodo: dt, ...(v ? {} : { recur: null, roda: [] }) })} />
     <EscolhePessoas aberta={q === "gente"} fechar={() => setQ("")} s={s} v={d.resp ?? []} aplicar={(u) => m({ resp: u, roda: [] })} />

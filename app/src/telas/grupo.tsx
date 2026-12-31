@@ -124,14 +124,25 @@ export function Convite({ route }: any) {
 }
 
 /* ---------- criar e ajustar ---------- */
+/** Cada modelo já chega com nome, ícone, cor e algumas pastas. Tudo dá para mudar depois. */
+const MODELOS: { nome: string; icone: string; cor: string; pastas: [string, string, string][] }[] = [
+  { nome: "Família", icone: "home-heart", cor: "mata", pastas: [["Cozinha", "silverware-fork-knife", "caju"], ["Banheiro", "shower", "mar"], ["Mercado", "cart-outline", "goiaba"]] },
+  { nome: "Casal", icone: "heart-outline", cor: "goiaba", pastas: [["Casa", "home-outline", "mata"], ["Mercado", "cart-outline", "caju"], ["Planos", "airplane", "mar"]] },
+  { nome: "República", icone: "sofa-outline", cor: "caju", pastas: [["Limpeza", "broom", "mar"], ["Contas", "cash", "manga"], ["Mercado", "cart-outline", "goiaba"]] },
+  { nome: "Amigos", icone: "party-popper", cor: "jabuticaba", pastas: [["Rolês", "beach", "caju"], ["Festas", "cake-variant-outline", "goiaba"]] },
+  { nome: "Trabalho", icone: "briefcase-outline", cor: "anil", pastas: [["Esta semana", "calendar-outline", "anil"], ["Ideias", "lightbulb-outline", "manga"]] },
+  { nome: "Outro", icone: "account-group-outline", cor: "grafite", pastas: [] },
+];
 export function NovoGrupo() {
-  const [d, setD] = useState({ nome: "", desc: "", icone: "home-outline", cor: "mata" }), [v, setV] = useState(false), [cod, setCod] = useState("");
+  const t = useTema();
+  const [d, setD] = useState({ nome: "", desc: "", icone: "home-outline", cor: "mata" }), [v, setV] = useState(false), [cod, setCod] = useState(""), [vis, setVis] = useState(false), [mod, setMod] = useState(-1);
   const m = (x: Partial<typeof d>) => setD({ ...d, ...x });
   return <Tela titulo="Novo grupo" voltar={voltar}>
-    <View style={{ alignItems: "center" }}><IconeCor n={d.icone} cor={d.cor} s={88} /></View>
-    <Campo rotulo="Nome do grupo" placeholder="Ex.: Família" value={d.nome} onChangeText={(x) => m({ nome: x })} maxLength={60} autoFocus={Platform.OS !== "web"} /><Campo rotulo="Descrição (opcional)" value={d.desc} onChangeText={(x) => m({ desc: x })} maxLength={400} />
-    <Secao titulo="Cor"><EscolheCor v={d.cor} muda={(c) => m({ cor: c! })} /></Secao><Secao titulo="Ícone"><EscolheIcone v={d.icone} cor={d.cor} muda={(n) => m({ icone: n })} /></Secao>
-    <Botao texto="Criar grupo" disabled={!d.nome.trim()} carregando={v} onPress={async () => { setV(true); try { const r = await api("POST", "/api/grupos", d); await loja.sincronizar(); voltar(); ir("Grupo", { s: r.id }); setTimeout(() => convidar(r.id), 450); } catch (e) { erro(e); } setV(false); }} />
+    <Secao titulo="Para quem é?"><View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>{MODELOS.map((x, i) => <Toque key={x.nome} onPress={() => { setMod(i); m({ nome: x.nome === "Outro" ? "" : x.nome, icone: x.icone, cor: x.cor }); }} accessibilityLabel={x.nome} accessibilityState={{ selected: mod === i }} style={{ width: 104, flexGrow: 1, alignItems: "center", gap: 8, paddingVertical: 14, borderRadius: 20, backgroundColor: t.c.sup, borderWidth: 2, borderColor: mod === i ? t.c.cor : "transparent" }}><IconeCor n={x.icone} cor={x.cor} s={48} /><T v="menorM">{x.nome}</T></Toque>)}</View></Secao>
+    <Campo rotulo="Nome do grupo" placeholder="Ex.: Família" value={d.nome} onChangeText={(x) => m({ nome: x })} maxLength={60} autoFocus={Platform.OS !== "web"} />
+    <Toque escala={0.98} onPress={() => setVis(!vis)} accessibilityLabel="Mudar cor e ícone" style={{ flexDirection: "row", alignItems: "center", gap: 10 }}><IconeCor n={d.icone} cor={d.cor} s={40} /><T v="medio" cor={t.c.cor}>Mudar cor e ícone</T><Icone n={vis ? "chevron-up" : "chevron-down"} s={20} cor={t.c.cor} /></Toque>
+    {vis && <><Campo rotulo="Descrição (opcional)" value={d.desc} onChangeText={(x) => m({ desc: x })} maxLength={400} /><Secao titulo="Cor"><EscolheCor v={d.cor} muda={(c) => m({ cor: c! })} /></Secao><Secao titulo="Ícone"><EscolheIcone v={d.icone} cor={d.cor} muda={(n) => m({ icone: n })} /></Secao></>}
+    <Botao texto="Criar grupo" disabled={!d.nome.trim()} carregando={v} onPress={async () => { setV(true); try { const r = await api("POST", "/api/grupos", d); await loja.sincronizar(); (MODELOS[mod]?.pastas ?? []).forEach(([nome, icone, cor], i) => loja.op(r.id, { k: "new", type: "pasta", id: novoId("g"), d: { nome, icone, cor, ordem: i } })); voltar(); ir("Grupo", { s: r.id }); setTimeout(() => convidar(r.id), 450); } catch (e) { erro(e); } setV(false); }} />
     <Secao titulo="Já tem um convite?"><Campo placeholder="Código do grupo" value={cod} onChangeText={(x) => setCod(x.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8))} autoCapitalize="characters" direita={<Botao tipo="texto" texto="Abrir" disabled={cod.length < 8} onPress={() => ir("Convite", { codigo: cod })} />} /></Secao>
   </Tela>;
 }

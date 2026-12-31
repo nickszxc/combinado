@@ -1,7 +1,7 @@
 import React from "react";
 import { ScrollView, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { abrirMenu, Avatar, Avatares, Barra, Bloco, BotaoIcone, Icone, IconeCor, Linha, Secao, T, Toque, Vazio, Conta } from "../ui/base";
+import { abrirMenu, Avatar, Avatares, Barra, Bloco, BotaoIcone, Icone, IconeCor, Linha, pedirTexto, Secao, T, Toque, Vazio, Conta } from "../ui/base";
 import { trocarTema, useTema } from "../ui/tema";
 import { ListaTarefas, novaTarefa } from "../ui/tarefa";
 import { loja, useLoja } from "../nucleo/loja";
@@ -10,7 +10,7 @@ import { dataLonga, difDias, haQuanto, maiuscula } from "../nucleo/datas";
 import { ir } from "../nav";
 import { CabecalhoAba } from "./abas";
 
-export const BLOCOS: Record<string, string> = { busca: "Barra de pesquisa", resumo: "Resumo do dia", atrasadas: "Atrasadas", hoje: "Para hoje", livres: "Livres para pegar", proximas: "Próximos vencimentos", progresso: "Progresso e metas", grupos: "Grupos", pastas: "Pastas favoritas", atividade: "Atividade recente" };
+export const BLOCOS: Record<string, string> = { busca: "Barra de pesquisa", resumo: "Resumo do dia", atrasadas: "Atrasadas", hoje: "Para hoje", livres: "Livres para pegar", proximas: "Depois (próximos 14 dias)", progresso: "Progresso e metas", grupos: "Grupos", pastas: "Pastas favoritas", atividade: "Atividade recente" };
 export const ordemHome = (h: string[]) => { const o = h.filter((x) => BLOCOS[x]); Object.keys(BLOCOS).forEach((x, i) => { if (!o.includes(x)) o.splice(i, 0, x); }); return o; };
 
 export function Inicio() {
@@ -30,9 +30,9 @@ export function Inicio() {
       {total > 0 && <View style={{ flexDirection: "row", gap: 5 }}>{Array.from({ length: Math.min(total, 14) }, (_, i) => <View key={i} style={{ flex: 1, maxWidth: 46, height: 9, borderRadius: 5, backgroundColor: t.c.naCor, opacity: i < (nh / total) * Math.min(total, 14) ? 1 : 0.28 }} />)}</View>}
       {total > 0 && <T v="menorM" cor={t.c.naCor} style={{ opacity: 0.9 }}>{nh === 1 ? "1 concluída hoje" : `${nh} concluídas hoje`}{atr.length ? `, ${atr.length} em atraso` : ""}</T>}</View>,
     atrasadas: atr.length > 0 && <Secao titulo="Atrasadas"><ListaTarefas l={atr.slice(0, 6)} lugar /></Secao>,
-    hoje: <Secao titulo="Para hoje">{hoje.length ? <ListaTarefas l={hoje} lugar /> : <Bloco><Vazio icone="white-balance-sunny" titulo="Nada mais para hoje" botao="Criar tarefa" onPress={() => { const d = new Date(); d.setHours(23, 59, 0, 0); novaTarefa({ prazo: d.getTime(), diaTodo: true }); }} /></Bloco>}</Secao>,
+    hoje: hoje.length > 0 && <Secao titulo="Para hoje"><ListaTarefas l={hoje} lugar /></Secao>,
     livres: liv.length > 0 && <Secao titulo="Livres para pegar"><ListaTarefas l={liv.slice(0, 5)} lugar /></Secao>,
-    proximas: (prox.length > 0 || sem.length > 0) && <Secao titulo="Próximos vencimentos" acao="Ver tudo" aoAgir={() => ir("Abas", { screen: "Tarefas" })}><ListaTarefas l={[...prox, ...sem].slice(0, 5)} lugar /></Secao>,
+    proximas: (prox.length > 0 || sem.length > 0) && <Secao titulo="Depois" acao="Ver tudo" aoAgir={() => ir("Abas", { screen: "Tarefas" })}><ListaTarefas l={[...prox, ...sem].slice(0, 5)} lugar /></Secao>,
     progresso: <Secao titulo="Seu ritmo" acao={p.jogo ? "Ver detalhes" : undefined} aoAgir={() => ir("Abas", { screen: "Perfil" })}><Bloco style={{ padding: 16, gap: 14 }}>
       {([["Hoje", nh, p.metaDia], ["Esta semana", ns, p.metaSemana]] as const).map(([n, v, m]) => <View key={n} style={{ gap: 7 }}><View style={{ flexDirection: "row", justifyContent: "space-between" }}><T v="medio">{n}</T><T v="menorM" cor={t.c.suave}>{v} de {m}</T></View><Barra v={Math.min(100, (v / m) * 100)} cor={v >= m ? t.de("manga") : undefined} /></View>)}
       {p.jogo && sequencia(fs).atual > 0 && <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}><Icone n="fire" s={20} cor={t.de("caju")} /><T v="menorM">{sequencia(fs).atual === 1 ? "1 dia produtivo. Volte amanhã para manter." : `${sequencia(fs).atual} dias produtivos seguidos`}</T></View>}</Bloco></Secao>,
@@ -45,8 +45,13 @@ export function Inicio() {
   return <View style={{ flex: 1 }}><CabecalhoAba titulo="Início" menu={[{ icone: "tune-variant", nome: "Personalizar início", acao: () => ir("Personalizar") }, { icone: t.escuro ? "white-balance-sunny" : "weather-night", nome: t.escuro ? "Usar tema claro" : "Usar tema escuro", acao: () => trocarTema(t.escuro) }]} />
     <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 2, paddingBottom: 110 + ins.bottom, gap: 22, width: "100%", maxWidth: duas ? 1080 : 680, alignSelf: "center" }}>
       <Toque escala={0.99} onPress={() => ir("Abas", { screen: "Perfil" })} accessibilityLabel="Abrir seu perfil" style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>{!!eu && <Avatar p={{ uid: eu.id, nome: eu.nome, foto: eu.foto }} s={44} />}<View style={{ flex: 1 }}><T v="h2">{h < 5 ? "Boa madrugada" : h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"}, {eu?.nome.split(" ")[0]}</T><T v="menor" cor={t.c.suave}>{maiuscula(dataLonga(Date.now()))}</T></View></Toque>
-      {!pronto ? <T cor={t.c.suave}>Buscando suas tarefas…</T> : duas ? <View style={{ flexDirection: "row", gap: 24 }}>{[false, true].map((d) => <View key={String(d)} style={{ flex: d ? 1 : 1.25, gap: 22, minWidth: 0 }}>{ord.filter((b) => dir.has(b) === d).map((b) => <React.Fragment key={b}>{partes[b]}</React.Fragment>)}</View>)}</View> : ord.map((b) => <React.Fragment key={b}>{partes[b]}</React.Fragment>)}
+      {!pronto ? <T cor={t.c.suave}>Buscando suas tarefas…</T> : !gs.length && !mi.length ? <BoasVindas /> : duas ? <View style={{ flexDirection: "row", gap: 24 }}>{[false, true].map((d) => <View key={String(d)} style={{ flex: d ? 1 : 1.25, gap: 22, minWidth: 0 }}>{ord.filter((b) => dir.has(b) === d).map((b) => <React.Fragment key={b}>{partes[b]}</React.Fragment>)}</View>)}</View> : ord.map((b) => <React.Fragment key={b}>{partes[b]}</React.Fragment>)}
     </ScrollView></View>;
+}
+function BoasVindas() {
+  const t = useTema(), l = [["account-group-outline", "Criar um grupo", "Família, casal, amigos ou trabalho", () => ir("NovoGrupo"), true], ["ticket-outline", "Entrar com um convite", "Alguém te passou um código", () => void pedirTexto("Código do grupo", { dica: "8 letras e números", botao: "Abrir convite", max: 8 }).then((c) => c && ir("Convite", { codigo: c.toUpperCase().trim() })), false], ["lock-outline", "Usar só para mim", "Criar minha primeira tarefa", () => novaTarefa(), false]] as const;
+  return <View style={{ gap: 12 }}><View style={{ gap: 4, marginBottom: 6 }}><T v="titulo">Vamos começar?</T><T cor={t.c.suave}>Você cria a tarefa, escolhe quem faz e todo mundo vê quando fica pronta.</T></View>
+    {l.map(([i, n, d, f, forte]) => <Toque key={n} onPress={f} accessibilityLabel={n} style={{ flexDirection: "row", alignItems: "center", gap: 16, padding: 20, borderRadius: 22, backgroundColor: forte ? t.c.cor : t.c.sup }}><Icone n={i} s={32} cor={forte ? t.c.naCor : t.c.cor} /><View style={{ flex: 1 }}><T v="h2" cor={forte ? t.c.naCor : undefined}>{n}</T><T v="menor" cor={forte ? t.c.naCor : t.c.suave}>{d}</T></View><Icone n="chevron-right" cor={forte ? t.c.naCor : t.c.suave} /></Toque>)}</View>;
 }
 export function Atividade({ s, a, grupo }: { s: string; a: any; grupo?: string }) {
   const t = useTema(), m = loja.membro(s, a.d.por), abre = a.d.tarefa && loja.pega(s, a.d.tarefa);

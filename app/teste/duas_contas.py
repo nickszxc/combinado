@@ -46,39 +46,39 @@ def _():
     x = Pessoa(n, "x", "x"); x.g.goto(B); x.escreve("E-mail ou identificador", "ana"); x.escreve("Senha", "errada"); x.toca("Entrar"); x.ve("E-mail ou senha não conferem."); x.c.close()
 @passo("criar grupo e entrar por código")
 def _():
-    ana.toca("Criar grupo"); ana.escreve("Nome do grupo", "Família"); ana.toca("Goiaba"); ana.foto("novo-grupo"); ana.toca("Criar grupo"); ana.ve("Código do grupo"); ana.g.wait_for_timeout(700); ana.foto("convite")
+    ana.ve("Vamos começar?"); ana.foto("boas-vindas"); ana.toca("Criar um grupo"); ana.foto("novo-grupo"); ana.escreve("Nome do grupo", "Família"); ana.toca("Mudar cor e ícone"); ana.toca("Goiaba"); ana.toca("Criar grupo"); ana.ve("Código do grupo"); ana.g.wait_for_timeout(700); ana.foto("convite")
     global cod; cod = ana.g.get_by_text(re.compile(r"^[A-Z0-9]{8}$")).last.inner_text(); ana.toca("Fechar"); bia.vai("/convite/" + cod); bia.ve("Família"); bia.foto("convite-recebido"); bia.toca("Entrar no grupo"); bia.ve("Você entrou em Família."); bia.ve("Visão geral")
     global G; G = re.search(r"/e/([^/?]+)", bia.g.url).group(1)
 @passo("tarefa criada por uma aparece na hora para a outra")
 def _():
-    ana.toca("Nova tarefa em Família"); ana.escreve("O que precisa ser feito?", "Lavar a louça"); ana.toca("Prazo"); ana.toca("Hoje"); ana.toca("Com horário"); ana.g.get_by_label("Hora", exact=True).fill("23"); ana.g.get_by_label("Minutos", exact=True).fill("50"); ana.foto("prazo"); ana.toca("Definir prazo"); ana.toca("Quem faz?"); ana.toca("Bia Lima"); ana.toca("Pronto"); ana.toca("Alta"); ana.foto("nova-tarefa"); ana.toca("Criar tarefa")
+    ana.toca("Nova tarefa em Família"); ana.escreve("O que precisa ser feito?", "Lavar a louça"); ana.toca("Outro dia"); ana.toca("Hoje"); ana.toca("Com horário"); ana.g.get_by_label("Hora", exact=True).fill("23"); ana.g.get_by_label("Minutos", exact=True).fill("50"); ana.foto("prazo"); ana.toca("Definir prazo"); ana.toca("Bia Lima"); ana.foto("nova-simples"); ana.toca("Mais opções"); ana.toca("Alta"); ana.foto("nova-tarefa"); ana.toca("Criar tarefa")
     bia.ve("Lavar a louça"); bia.g.get_by_role("tab", name="Tarefas").last.click(); bia.ve("Lavar a louça"); bia.foto("grupo-tarefas")
 @passo("concluir aparece para quem pediu, com aviso e pontos")
 def _():
     bia.g.get_by_role("checkbox", name="Concluir Lavar a louça").locator("visible=true").first.click(); ana.ve("Bia Lima concluiu uma tarefa"); ana.vai("/e/" + G); ana.ve("Placar da semana"); ana.ve("20 pts"); ana.foto("grupo-visao")
 @passo("tarefa livre com pontos escolhidos: uma cria, a outra pega e ganha")
 def _():
-    ana.toca("Nova tarefa em Família"); ana.escreve("O que precisa ser feito?", "Limpar a geladeira"); ana.ve("fica livre para quem quiser pegar"); ana.toca("Pontos da tarefa"); ana.foto("pontos"); ana.toca("50 pontos"); ana.foto("nova-livre"); ana.toca("Criar tarefa")
+    ana.toca("Nova tarefa em Família"); ana.escreve("O que precisa ser feito?", "Limpar a geladeira"); ana.toca("Mais opções"); ana.toca("Pontos da tarefa"); ana.foto("pontos"); ana.toca("50 pontos"); ana.foto("nova-livre"); ana.toca("Criar tarefa")
     bia.vai("/"); bia.ve("Livres para pegar"); bia.foto("inicio-livres"); bia.toca("Pegar Limpar a geladeira"); bia.ve("Combinado, essa é sua."); ana.ve("Bia Lima pegou uma tarefa"); ana.vai("/e/" + G); ana.nao_ve("Livres para pegar")
     bia.g.get_by_role("checkbox", name="Concluir Limpar a geladeira").locator("visible=true").first.click(); ana.ve("70 pts"); ana.foto("placar-novo")
 @passo("rodízio todo sábado passa a vez")
 def _():
-    ana.toca("Nova tarefa em Família"); ana.escreve("O que precisa ser feito?", "Lavar o banheiro"); ana.toca("Prazo"); ana.toca("Sábado"); ana.toca("Definir prazo"); ana.toca("Repetir"); ana.foto("repetir"); ana.toca("Repetir assim"); ana.toca("Revezar"); ana.toca("Ana Souza (você)"); ana.toca("Bia Lima"); ana.foto("rodizio"); ana.toca("Pronto"); ana.toca("Criar tarefa")
-    bia.vai("/e/" + G); bia.ve("De quem é a vez"); bia.foto("de-quem-e-a-vez"); ana.vai("/e/" + G); ana.b("Lavar o banheiro").click(); ana.ve("Toda semana: sáb"); ana.ve("com Bia"); ana.g.get_by_role("checkbox", name="Concluir Lavar o banheiro").locator("visible=true").first.click()
+    ana.toca("Nova tarefa em Família"); ana.escreve("O que precisa ser feito?", "Lavar o banheiro"); ana.toca("Outro dia"); ana.toca("Sábado"); ana.toca("Definir prazo"); ana.toca("Mais opções"); ana.toca("Repetir"); ana.foto("repetir"); ana.toca("Repetir assim"); ana.toca("Revezar entre pessoas"); ana.toca("Ana Souza (você)"); ana.toca("Bia Lima"); ana.foto("rodizio"); ana.toca("Pronto"); ana.toca("Criar tarefa")
+    bia.vai("/e/" + G); bia.ve("De quem é a vez"); bia.foto("de-quem-e-a-vez"); ana.vai("/e/" + G); ana.b("Lavar o banheiro").click(); ana.ve("Toda semana: sáb"); ana.ve("com Bia"); ana.foto("tarefa-rodizio"); ana.toca("Concluir tarefa")
     bia.ve("Agora é a sua vez")
 @passo("detalhe: checklist, etiqueta, comentário com citação, histórico")
 def _():
     global T; ana.toca("Voltar"); ana.toca("Nova tarefa em Família"); ana.escreve("O que precisa ser feito?", "Compras do mês"); ana.toca("Criar tarefa"); ana.vai("/e/" + G); ana.g.get_by_role("tab", name="Tarefas").last.click(); ana.toca("Compras do mês"); T = ana.g.url.split("/")[-1]
     for x in ("Arroz", "Feijão", "Café"): ana.escreve("Novo item do checklist", x); ana.g.keyboard.press("Enter")
     bia.vai(f"/e/{G}/t/{T}"); bia.ve("Feijão"); bia.toca("Marcar Arroz"); ana.ve("33%"); expect(ana.b("Desmarcar Arroz")).to_be_visible()
-    ana.escreve("Comentário", "@bi"); ana.toca("Bia Lima"); ana.g.get_by_label("Comentário", exact=True).press_sequentially("pega o café bom"); ana.toca("Enviar comentário"); bia.ve("pega o café bom"); bia.vai("/avisos"); bia.ve("Ana Souza citou você"); bia.foto("avisos"); bia.toca("Ana Souza citou você em “Compras do mês”"); bia.ve("Checklist"); bia.foto("tarefa")
+    ana.escreve("Comentário", "@bi"); ana.toca("Bia Lima"); ana.g.get_by_label("Comentário", exact=True).press_sequentially("pega o café bom"); ana.toca("Enviar comentário"); bia.ve("pega o café bom"); bia.vai("/avisos"); bia.ve("Ana Souza citou você"); bia.foto("avisos"); bia.toca("Ana Souza citou você em “Compras do mês”"); bia.ve("Passos"); bia.foto("tarefa")
 @passo("sem internet: edita, guarda na fila e envia ao voltar; conflito avisa")
 def _():
     bia.c.set_offline(True); bia.g.wait_for_timeout(300)
     t = bia.g.get_by_label("Título da tarefa"); t.fill("Compras da Bia"); t.blur(); bia.toca("Marcar Feijão")
     a = ana.g.get_by_label("Título da tarefa"); a.fill("Compras da Ana"); a.blur(); ana.toca("Marcar Café"); ana.g.wait_for_timeout(700)
     expect(bia.b("Desmarcar Feijão")).to_be_visible(); bia.c.set_offline(False); bia.ve("Outra pessoa mudou a mesma informação")
-    expect(ana.g.get_by_label("Título da tarefa")).to_have_value("Compras da Bia"); ana.ve("100%"); expect(bia.b("Desmarcar Café")).to_be_visible(); ana.g.get_by_text("Ver tudo").last.click(); ana.ve("Compras da Ana para Compras da Bia")
+    expect(ana.g.get_by_label("Título da tarefa")).to_have_value("Compras da Bia"); ana.ve("100%"); expect(bia.b("Desmarcar Café")).to_be_visible(); ana.toca("Mais opções"); ana.foto("tarefa-mais"); ana.g.get_by_text("Ver tudo").last.click(); ana.ve("Compras da Ana para Compras da Bia")
 @passo("abrir o app sem internet mostra os dados salvos")
 def _():
     bia.vai("/"); bia.g.wait_for_timeout(1500); bia.c.set_offline(True); bia.g.reload(); bia.ve("Bia"); bia.ve("Sem conexão"); bia.ve("Família"); bia.foto("offline")
@@ -126,9 +126,9 @@ def _():
     ana.toca("Criar tarefa neste dia"); ana.escreve("O que precisa ser feito?", "Reagendar isto"); ana.toca("Criar tarefa"); ana.arrasta(ana.b("Reagendar isto"), alvo); ana.ve("Novo prazo: 15"); alvo.click(); ana.ve("Reagendar isto")
 @passo("foto obrigatória e aprovação")
 def _():
-    bia.vai("/e/" + G); ana.vai("/e/" + G); ana.toca("Nova tarefa em Família"); ana.escreve("O que precisa ser feito?", "Arrumar o quarto"); ana.toca("Quem faz?"); ana.toca("Bia Lima"); ana.toca("Pronto"); ana.toca("Criar tarefa"); ana.g.get_by_role("tab", name="Tarefas").last.click(); ana.toca("Arrumar o quarto"); ana.g.get_by_role("switch", name="Pedir foto de comprovação").click(); ana.g.get_by_role("switch", name="Pedir aprovação").click(); ana.g.wait_for_timeout(500); u = ana.g.url.replace(B, "")
-    bia.vai(u); bia.g.get_by_role("checkbox", name="Concluir Arrumar o quarto").locator("visible=true").first.click(); bia.ve("Essa tarefa pede uma foto")
-    with bia.g.expect_file_chooser() as f: bia.b("Enviar foto").click()
+    bia.vai("/e/" + G); ana.vai("/e/" + G); ana.toca("Nova tarefa em Família"); ana.escreve("O que precisa ser feito?", "Arrumar o quarto"); ana.toca("Bia Lima"); ana.toca("Criar tarefa"); ana.g.get_by_role("tab", name="Tarefas").last.click(); ana.toca("Arrumar o quarto"); ana.toca("Mais opções"); ana.g.get_by_role("switch", name="Pedir foto de comprovação").click(); ana.g.get_by_role("switch", name="Pedir aprovação").click(); ana.g.wait_for_timeout(500); u = ana.g.url.replace(B, "")
+    bia.vai(u); 
+    with bia.g.expect_file_chooser() as f: bia.b("Enviar foto e concluir").click()
     f.value.set_files("assets/icon.png"); bia.ve("Um administrador precisa aprovar"); ana.ve("Bia Lima diz que terminou."); ana.foto("aprovar"); ana.toca("Aprovar"); bia.ve("Concluída"); 
 @passo("cargos: promover, e o app da outra pessoa muda junto")
 def _():
@@ -143,7 +143,7 @@ def _():
     ana.vai(f"/e/{G}/t/{T}"); ana.toca("Opções da tarefa"); ana.foto("menu-tarefa"); ana.toca("Mover para a lixeira"); ana.vai("/lixeira"); ana.toca("Lixeira"); ana.ve("Compras da Bia"); ana.toca("Restaurar Compras da Bia"); ana.ve("A lixeira está vazia"); bia.vai(f"/e/{G}/t/{T}"); expect(bia.g.get_by_label("Título da tarefa")).to_have_value("Compras da Bia")
 @passo("etiquetas e filtros")
 def _():
-    ana.vai(f"/e/{G}/etiquetas"); ana.escreve("Nova etiqueta", "Mercado"); ana.toca("Caju"); ana.toca("Criar etiqueta"); ana.vai(f"/e/{G}/t/{T}"); ana.toca("Sem etiquetas"); ana.toca("Mercado"); ana.toca("Fechar"); ana.vai("/tarefas"); ana.toca("Todas"); ana.toca("Filtros"); ana.foto("filtros"); ana.toca("Mercado"); ana.toca("Ver 1 tarefa"); ana.ve("Compras da Bia"); ana.nao_ve("Arrumar o quarto")
+    ana.vai(f"/e/{G}/etiquetas"); ana.escreve("Nova etiqueta", "Mercado"); ana.toca("Caju"); ana.toca("Criar etiqueta"); ana.vai(f"/e/{G}/t/{T}"); ana.toca("Mais opções"); ana.toca("Sem etiquetas"); ana.toca("Mercado"); ana.toca("Fechar"); ana.vai("/tarefas"); ana.toca("Todas"); ana.toca("Filtros"); ana.foto("filtros"); ana.toca("Mercado"); ana.toca("Ver 1 tarefa"); ana.ve("Compras da Bia"); ana.nao_ve("Arrumar o quarto")
 @passo("backup: exportar e restaurar")
 def _():
     ana.vai("/configuracoes/dados")
@@ -162,6 +162,9 @@ def _():
 def _():
     for r in ("conta", "privacidade", "armazenamento", "inicio"): bia.vai("/configuracoes/" + r); bia.foto("ajustes-" + r)
     bia.vai("/ajuda"); bia.toca("Como faço um rodízio, tipo lavar o banheiro todo sábado?"); bia.ve("a fila anda sozinha"); bia.vai("/sobre"); bia.foto("sobre"); bia.vai(f"/e/{G}/ajustes"); bia.foto("ajustes-grupo")
+@passo("modelo de grupo já vem com pastas")
+def _():
+    ana.vai("/novo-grupo"); ana.toca("República"); ana.toca("Criar grupo"); ana.ve("Código do grupo"); ana.toca("Fechar"); ana.g.get_by_role("tab", name="Pastas").click(); ana.ve("Limpeza"); ana.ve("Contas"); bia.vai(f"/e/{G}/ajustes")
 @passo("sair do grupo e do app")
 def _():
     bia.toca("Sair do grupo"); bia.toca("Sair do grupo"); bia.ve("Você saiu do grupo."); ana.vai("/e/" + G); ana.ve("Bia saiu do grupo"); bia.vai("/configuracoes"); bia.toca("Sair da conta"); bia.toca("Sair"); bia.ve("E-mail ou identificador")

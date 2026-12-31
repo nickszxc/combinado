@@ -27,7 +27,7 @@ export interface Prefs {
 }
 export const PREFS: Prefs = {
   tema: "escuro", cor: "mata", escala: 1, tato: true, animacoes: true,
-  home: ["busca", "resumo", "atrasadas", "hoje", "livres", "proximas", "progresso", "grupos", "pastas", "atividade"], homeOculto: [], favoritos: [], silenciados: {}, grupos: {},
+  home: ["resumo", "atrasadas", "hoje", "livres", "proximas", "grupos", "pastas", "progresso", "atividade", "busca"], homeOculto: ["progresso", "atividade", "busca"], favoritos: [], silenciados: {}, grupos: {},
   notif: { atribuida: true, prazo: true, atrasada: true, concluida: true, mensagem: true, mencao: true, comentario: true, convite: true, alteracao: true, aprovacao: true },
   push: true, som: true, vibrar: true, silencioso: { ligado: false, de: 1320, ate: 420 }, tzo: 180, lembrete: [60], jogo: true, metaDia: 3, metaSemana: 15, mostrarOnline: true, confirmarLeitura: true,
 };
